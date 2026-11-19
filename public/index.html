@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f2eb">
+    <title>Clow — tu asistente personal</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Clow inicio">
+          <span class="brand-mark" aria-hidden="true">c.</span>
+          <span>clow</span>
+        </a>
+        <span class="local-badge"><span></span> Tus tareas, en tu equipo</span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">TU ASISTENTE PERSONAL</p>
+        <h1>Hola. ¿Qué tienes<br>en mente <span>hoy?</span></h1>
+        <p class="intro-copy">Cuéntamelo como te salga. Yo te ayudo a ponerlo en orden.</p>
+      </section>
+
+      <section class="composer" aria-label="Habla con Clow">
+        <form id="assistant-form">
+          <label class="sr-only" for="message">Escribe una tarea o pregunta</label>
+          <textarea id="message" name="message" rows="2" maxlength="1000" placeholder="Recuérdame comprar café mañana..." required></textarea>
+          <div class="composer-footer">
+            <p>Prueba: “muestra mis pendientes”</p>
+            <button type="submit" id="send-button">Enviar <span aria-hidden="true">↗</span></button>
+          </div>
+        </form>
+        <div id="assistant-reply" class="assistant-reply" role="status" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="tasks-section">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">TU ESPACIO</p>
+            <h2>Mis pendientes <span id="task-count">0</span></h2>
+          </div>
+          <button type="button" class="text-button" id="show-completed">Ver completadas</button>
+        </div>
+        <div id="task-list" class="task-list" aria-live="polite"></div>
+      </section>
+      <footer>Hecho para despejarte la cabeza, no para llenártela.</footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
