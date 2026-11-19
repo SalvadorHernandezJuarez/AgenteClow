@@ -1,7 +1,7 @@
 # AgenteClow
 
 **Clow** is a local-first personal assistant for capturing and organizing everyday tasks. Write naturally in Spanish to add reminders, review pending work, and mark tasks complete.
-Dates are saved with tasks; this first version does not send push notifications.
+Dates are saved with tasks. Optional browser notifications can alert you when tasks are due; allow notifications and keep Clow open for them to work.
 
 ## Run locally
 

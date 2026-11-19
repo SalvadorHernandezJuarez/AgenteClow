@@ -1,12 +1,17 @@
+import { findDueTasks } from "/reminders.js";
+
 const taskList = document.querySelector("#task-list");
 const taskCount = document.querySelector("#task-count");
 const assistantForm = document.querySelector("#assistant-form");
 const messageInput = document.querySelector("#message");
 const reply = document.querySelector("#assistant-reply");
 const sendButton = document.querySelector("#send-button");
+const notificationToggle = document.querySelector("#notification-toggle");
 const completedToggle = document.querySelector("#show-completed");
+const notificationPreferenceKey = "clow.notifications-enabled";
 let tasks = [];
 let showCompleted = false;
+let notificationsEnabled = localStorage.getItem(notificationPreferenceKey) === "true";
 
 async function request(path, options = {}) {
   const response = await fetch(path, {
@@ -22,6 +27,7 @@ async function loadTasks() {
   const result = await request("/api/tasks");
   tasks = result.tasks;
   renderTasks();
+  checkReminders();
 }
 
 function renderTasks() {
@@ -134,4 +140,64 @@ completedToggle.addEventListener("click", () => {
   renderTasks();
 });
 
+function updateNotificationButton() {
+  notificationToggle.textContent = notificationsEnabled ? "Pausar avisos" : "Activar avisos";
+  notificationToggle.disabled = !("Notification" in window);
+  if (!("Notification" in window)) {
+    notificationToggle.textContent = "Avisos no disponibles";
+  }
+}
+
+function checkReminders() {
+  if (!notificationsEnabled || !("Notification" in window) || Notification.permission !== "granted") return;
+
+  const dueTasks = findDueTasks(tasks).filter(
+    (task) => localStorage.getItem(`clow.notified.${task.id}`) !== "true",
+  );
+  if (!dueTasks.length) return;
+
+  const notification = new Notification(
+    dueTasks.length === 1 ? "Clow: tienes una tarea pendiente" : `Clow: tienes ${dueTasks.length} tareas pendientes`,
+    {
+      body: dueTasks.length === 1 ? dueTasks[0].title : `Por ejemplo: ${dueTasks[0].title}`,
+      tag: "clow-due-tasks",
+    },
+  );
+  notification.onclick = () => {
+    window.focus();
+    notification.close();
+  };
+  for (const task of dueTasks) {
+    localStorage.setItem(`clow.notified.${task.id}`, "true");
+  }
+}
+
+notificationToggle.addEventListener("click", async () => {
+  if (notificationsEnabled) {
+    notificationsEnabled = false;
+    localStorage.setItem(notificationPreferenceKey, "false");
+    updateNotificationButton();
+    showReply("Pausé los avisos. Puedes volver a activarlos cuando quieras.");
+    return;
+  }
+  if (!("Notification" in window)) {
+    showReply("Este navegador no admite notificaciones.");
+    return;
+  }
+  const permission = Notification.permission === "default"
+    ? await Notification.requestPermission()
+    : Notification.permission;
+  if (permission !== "granted") {
+    showReply("No tengo permiso para mostrar avisos. Puedes habilitarlos desde la configuración del navegador.");
+    return;
+  }
+  notificationsEnabled = true;
+  localStorage.setItem(notificationPreferenceKey, "true");
+  updateNotificationButton();
+  showReply("Avisos activados. Clow debe permanecer abierto para recordarte las tareas a su hora.");
+  checkReminders();
+});
+
+updateNotificationButton();
+setInterval(checkReminders, 30_000);
 loadTasks().catch((error) => showReply(error.message));

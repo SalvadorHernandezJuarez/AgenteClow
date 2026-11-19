@@ -53,6 +53,7 @@ textarea::placeholder { color: #aaa69c; }
 
 .tasks-section { margin-top: 56px; }
 .section-heading { display: flex; justify-content: space-between; align-items: end; margin-bottom: 15px; }
+.section-actions { display: flex; align-items: center; gap: 18px; }
 .section-heading .eyebrow { margin-bottom: 7px; }
 h2 { margin: 0; font-size: 21px; letter-spacing: -.8px; }
 h2 span { display: inline-grid; min-width: 22px; height: 22px; margin-left: 4px; place-items: center; border-radius: 50%; background: #eae5da; color: #77736b; font: 600 11px "DM Sans", sans-serif; vertical-align: 3px; }
@@ -82,5 +83,6 @@ footer { margin: 58px 0 30px; color: #a39f95; text-align: center; font-size: 10p
   .intro-copy { font-size: 13px; }
   .composer form { padding: 16px; }
   .section-heading { align-items: center; }
+  .section-actions { gap: 12px; }
   .delete-button { opacity: 1; }
 }
