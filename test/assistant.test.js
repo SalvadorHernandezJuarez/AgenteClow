@@ -18,6 +18,23 @@ test("interprets list and completion requests in local mode", async () => {
   });
 });
 
+test("keeps the requested reminder time and moves a past time-only reminder to tomorrow", async () => {
+  const now = new Date(2026, 10, 18, 12, 0);
+  const result = await interpretMessage("Recuérdame tomar medicina mañana a las 6:30 pm", { now });
+  assert.equal(result.title, "tomar medicina");
+  assert.equal(new Date(result.dueAt).getHours(), 18);
+  assert.equal(new Date(result.dueAt).getMinutes(), 30);
+
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  assert.equal(new Date(result.dueAt).getDate(), tomorrow.getDate());
+
+  const timeOnly = await interpretMessage("Recuérdame llamar a las 11:30", { now });
+  const due = new Date(timeOnly.dueAt);
+  assert.equal(due.getDate(), tomorrow.getDate());
+  assert.equal(due.getHours(), 11);
+});
+
 test("returns help for messages that are not recognized", async () => {
   assert.deepEqual(await interpretMessage("Hola Clow"), { action: "help" });
 });

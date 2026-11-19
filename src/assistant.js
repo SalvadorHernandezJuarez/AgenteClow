@@ -10,10 +10,10 @@ export async function interpretMessage(message, options = {}) {
       fetchImpl: options.fetchImpl ?? fetch,
     });
   }
-  return interpretLocally(message);
+  return interpretLocally(message, options.now ?? new Date());
 }
 
-function interpretLocally(message) {
+function interpretLocally(message, now) {
   const normalized = message.toLocaleLowerCase("es").trim();
 
   if (/\b(ayuda|help|qué puedes hacer|que puedes hacer)\b/.test(normalized)) {
@@ -36,15 +36,14 @@ function interpretLocally(message) {
     /^\s*(?:por favor\s+)?(?:recuérdame|recuerdame|recuerda|anota|agrega|añade|agenda|crea|crear|tengo que|debo|necesito)\s+(.+?)\s*$/i,
   );
   if (creation) {
-    const { title, dueAt } = extractDueDate(creation[1]);
+    const { title, dueAt } = extractDueDate(creation[1], now);
     if (title) return { action: "create", title, dueAt };
   }
 
   return { action: "help" };
 }
 
-function extractDueDate(text) {
-  const now = new Date();
+function extractDueDate(text, now) {
   const localDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const tomorrow = /\bmañana\b|\bmanana\b/i;
   const today = /\bhoy\b/i;
@@ -71,10 +70,32 @@ function extractDueDate(text) {
     }
   }
 
+  const timePattern = /\ba\s+las?\s+(\d{1,2})(?::(\d{2}))?(?:\s*([ap])\.?\s*m\.?)?|\b(\d{1,2}):(\d{2})(?:\s*([ap])\.?\s*m\.?)?\b/i;
+  const timeMatch = text.match(timePattern);
+  let hour = 9;
+  let minute = 0;
+  if (timeMatch) {
+    hour = Number(timeMatch[1] ?? timeMatch[4]);
+    minute = Number(timeMatch[2] ?? timeMatch[5] ?? 0);
+    const meridiem = (timeMatch[3] ?? timeMatch[6])?.toLocaleLowerCase("es");
+    const validHour = meridiem ? hour >= 1 && hour <= 12 : hour >= 0 && hour <= 23;
+    if (validHour && minute >= 0 && minute <= 59) {
+      if (meridiem === "p") hour = hour % 12 + 12;
+      if (meridiem === "a") hour %= 12;
+      title = title.replace(timeMatch[0], "");
+      if (!date) {
+        date = new Date(localDate);
+        const requestedTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute);
+        if (requestedTime <= now) date.setDate(date.getDate() + 1);
+      }
+    } else {
+      hour = 9;
+      minute = 0;
+    }
+  }
+
   title = title.replace(/\bpara\s*$/i, "").replace(/\s+/g, " ").trim();
-  const dueAt = date
-    ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), 9).toISOString()
-    : null;
+  const dueAt = date ? new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour, minute).toISOString() : null;
   return { title, dueAt };
 }
 

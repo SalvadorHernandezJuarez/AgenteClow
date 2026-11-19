@@ -137,7 +137,7 @@ async function runCommand(command) {
 function formatDueDate(dueAt) {
   if (!dueAt) return "";
   const date = new Date(dueAt);
-  return ` para el ${new Intl.DateTimeFormat("es", { dateStyle: "long" }).format(date)}`;
+  return ` para el ${new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(date)}`;
 }
 
 async function readJson(request) {

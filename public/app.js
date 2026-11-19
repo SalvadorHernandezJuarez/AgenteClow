@@ -63,7 +63,10 @@ function renderTasks() {
     if (task.dueAt) {
       const due = document.createElement("div");
       due.className = "task-due";
-      due.textContent = `Para el ${new Intl.DateTimeFormat("es", { dateStyle: "long" }).format(new Date(task.dueAt))}`;
+      const dueDate = new Intl.DateTimeFormat("es", { dateStyle: "long", timeStyle: "short" }).format(new Date(task.dueAt));
+      const overdue = !task.completed && findDueTasks([task]).length > 0;
+      due.textContent = overdue ? `Vencida · ${dueDate}` : `Para el ${dueDate}`;
+      if (overdue) due.classList.add("overdue");
       content.append(due);
     }
 

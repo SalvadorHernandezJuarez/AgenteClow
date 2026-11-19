@@ -67,6 +67,7 @@ h2 span { display: inline-grid; min-width: 22px; height: 22px; margin-left: 4px;
 .task-content { min-width: 0; flex: 1; }
 .task-title { overflow-wrap: anywhere; font-size: 13px; font-weight: 500; }
 .task-due { margin-top: 4px; color: #9c978d; font-size: 10px; }
+.task-due.overdue { color: #b8543e; font-weight: 600; }
 .delete-button { border: 0; background: transparent; color: #b7b2a8; font-size: 18px; opacity: 0; transition: opacity .2s; }
 .task-card:hover .delete-button, .delete-button:focus-visible { opacity: 1; }
 .empty-state { padding: 26px 15px; border: 1px dashed #ded9ce; border-radius: 12px; color: #99958a; text-align: center; font-size: 12px; }
